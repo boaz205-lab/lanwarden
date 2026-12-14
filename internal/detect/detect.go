@@ -14,11 +14,11 @@ const (
 )
 
 type Alert struct {
-	Time time.Time
-	Detector string
-	Severity Severity
-	Message string
-	Details map[string]string
+	Time time.Time `json:"time"`
+	Detector string `json:"detector"`
+	Severity Severity `json:"severity"`
+	Message string `json:"message"`
+	Details map[string]string `json:"details,omitempty"`
 }
 
 type Detector interface { //impliment by every module
@@ -26,24 +26,13 @@ type Detector interface { //impliment by every module
 	Run(ctx context.Context, out chan<- Alert) error 
 }
 
-type Demo struct{}
-
-func (Demo) Name() string { return "deno"}
-
-func (Demo) Run(ctx context.Context, out chan<- Alert) error {
-	t := time.NewTicker(2 * time.Second)
-	defer t.Stop()
-	for {
-		select{
-		case <-ctx.Done():
-			return nil
-		case <-t.C:
-			a := Alert{Time: time.Now(), Detector: "demo", Severity: Info, Message: "plumbing works"}
-			select {
-			case out <- a:
-			case <-ctx.Done():
-				return nil
-			}
-		}
-	}
+func (s Severity) Rank() int { //rank orders so sink filters by a minimum
+    switch s {
+    case Critical:
+        return 3
+    case Warn:
+        return 2
+    default:
+        return 1
+    }
 }
