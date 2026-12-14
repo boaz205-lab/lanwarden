@@ -25,6 +25,13 @@ func main() {
     allowMulti := flag.String("allow-multi", "", "comma-separated MACs allowed to claim many IPs")
     flag.Parse()
 
+	if flag.Arg(0) == "ifaces" {
+		if err := arp.ListInterfaces(); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+
     cfg := arp.DefaultConfig()
     if *gateway != "" {
         ip, err := netip.ParseAddr(*gateway)
