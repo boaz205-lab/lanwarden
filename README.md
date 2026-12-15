@@ -6,65 +6,140 @@ packets from a network interface.
 
 ## Requirements
 
-- Go 1.26.8 or later
-- For live packet capture (`-source pcap`): libpcap-compatible development
-  libraries on Linux/macOS, or Npcap and its SDK on Windows
+- Go 1.26.8 or later to build from source
+- The default ARP-table source has no extra library requirements
+- Live packet capture (`-source pcap`) requires libpcap development files on
+  Linux/macOS, or Npcap and its SDK on Windows. Capturing packets may require
+  elevated privileges.
 
-## Build
+## Setup
 
-Build the default version, which reads the operating system's ARP table:
-
-```sh
-go build -o lw .
-```
-
-Build with live packet capture support:
+Clone the repository and build the command-line application:
 
 ```sh
-go build -tags pcap -o lw .
+git clone https://github.com/boaz205-lab/lanwarden.git
+cd lanwarden
+go build -o lw ./cmd/lw
 ```
 
-Live capture may require elevated privileges. Run tests with:
+On Windows, use an `.exe` output name:
+
+```powershell
+go build -o lw.exe ./cmd/lw
+```
+
+Run the test suite with:
 
 ```sh
 go test ./...
 ```
 
-## Usage
+### Optional: live packet capture
 
-```text
-Usage: lw [options] [ifaces]
-```
-
-Show all flags and their defaults:
+Install the packet-capture development dependency for your platform, then build
+with the `pcap` tag:
 
 ```sh
-./lw -h
+# Linux (Debian/Ubuntu)
+sudo apt install libpcap-dev
+
+# macOS (Homebrew)
+brew install libpcap
+
+# Linux/macOS
+go build -tags pcap -o lw ./cmd/lw
 ```
 
-List interfaces (requires a build with the `pcap` tag):
+On Windows, install Npcap and its SDK, configure Go's cgo toolchain, then build
+with `go build -tags pcap -o lw.exe ./cmd/lw`.
+
+The optional `install.sh` script builds and installs `lw` to
+`/usr/local/bin` on Unix-like systems. It accepts `--pcap` to include live
+capture support:
 
 ```sh
-./lw ifaces
+./install.sh
+./install.sh --pcap
 ```
 
-Run using the OS ARP table (the default source, polled every five seconds):
+The script uses `sudo`; on Linux, its pcap installation also grants the binary
+the capabilities needed for capture without running it as root.
+
+## Examples
+
+Run using the operating system's ARP table (the default source, polled every
+five seconds):
 
 ```sh
 ./lw
 ```
 
-Capture ARP packets on a specific interface:
+On Windows:
+
+```powershell
+.\lw.exe
+```
+
+By default, lanwarden learns the current IP-to-MAC bindings for five minutes
+and saves them to `baseline.json`. Alerts are suppressed while learning. Keep
+lanwarden running on the network you want to monitor; subsequent runs load that
+baseline and report changed bindings.
+
+Start with a fresh learning period even if a baseline already exists:
 
 ```sh
+./lw -relearn
+```
+
+Use an existing baseline without a learning period:
+
+```sh
+./lw -baseline ./known-devices.json -learn 0
+```
+
+For live packet capture, first list available interfaces, then select one:
+
+```sh
+./lw ifaces
 ./lw -source pcap -iface eth0
 ```
 
-When starting without a populated baseline, lanwarden learns bindings for five
-minutes by default, then saves them to `baseline.json`. Alerts are suppressed
-during learning. Use `-baseline` to choose another file, `-learn` to change the
-learning period, or `-relearn` to learn again even if a baseline already
-exists. Use `-learn 0` to skip learning.
+Set a gateway IP to make changes to its MAC address critical, and allow a
+specific MAC address to claim multiple IPs:
+
+```sh
+./lw -gateway 192.168.1.1 -allow-multi 00:11:22:33:44:55
+```
+
+Append alerts to a JSON Lines file:
+
+```sh
+./lw -alerts-file ./alerts.jsonl
+```
+
+Send notifications to a webhook or an ntfy topic. Remote notifications default
+to `warn` and above; use `-min-severity info` to send informational alerts too:
+
+```sh
+./lw -webhook https://example.com/lanwarden-alerts \
+  -ntfy https://ntfy.sh/your-long-random-topic \
+  -min-severity warn
+```
+
+In PowerShell, use:
+
+```powershell
+.\lw.exe -webhook https://example.com/lanwarden-alerts -ntfy https://ntfy.sh/your-long-random-topic -min-severity warn
+```
+
+Alerts are always written to the application log; the file and remote
+notification destinations are optional.
+
+Use `-h` to show all options and defaults:
+
+```sh
+./lw -h
+```
 
 ## Options
 
@@ -83,10 +158,6 @@ exists. Use `-learn 0` to skip learning.
 | `-ntfy` | empty | Post alert messages to this ntfy topic URL |
 | `-min-severity` | `warn` | Minimum severity sent to webhook and ntfy: `info`, `warn`, or `critical` |
 
-Alerts are always written to the application log. File output is optional.
-Webhook and ntfy notifications are optional and filtered by `-min-severity`.
-
 The detector reports changed IP-to-MAC bindings, changes to the configured
 gateway binding, and MAC addresses claiming more IPs than the configured
 threshold. ARP flood detection is available with live packet capture.
-
