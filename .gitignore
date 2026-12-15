@@ -26,6 +26,7 @@ go.work.sum
 .env
 
 lanwarden
+lw
 dist/
 baseline.json
 alerts.json1
