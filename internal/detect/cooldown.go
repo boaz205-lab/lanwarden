@@ -7,7 +7,7 @@ type Cooldown struct {
 	last map[string]time.Time
 }
 
-func (c *Cooldown) Allow(key string now time.Time) bool {
+func (c *Cooldown) Allow(key string, now time.Time) bool {
 	if c.last == nil {
 		c.last = map[string]time.Time{}
 	}
