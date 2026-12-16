@@ -1,8 +1,18 @@
 # lanwarden
 
-lanwarden monitors ARP address-to-MAC bindings and reports suspicious changes on
-the local network. It can read the operating system's ARP table or capture ARP
-packets from a network interface.
+[![Go](https://img.shields.io/badge/Go-1.26.8%2B-00ADD8?logo=go)](https://go.dev/)
+[![License](https://img.shields.io/github/license/boaz205-lab/lanwarden)](LICENSE)
+[![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey)](#requirements)
+
+## About Lanwarden
+
+Lanwarden is a local-network monitoring tool that detects suspicious changes
+to ARP address-to-MAC bindings. It can read the operating system's ARP table or
+capture packets from a network interface. Optional DHCP and DNS checks help
+identify rogue DHCP servers and suspicious DNS behavior.
+
+Alerts are written to the application log and can also be saved to a JSON Lines
+file or sent to a webhook or ntfy topic.
 
 ---
 
