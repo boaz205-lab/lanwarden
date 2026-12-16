@@ -1,8 +1,12 @@
 # lanwarden
 
+---
+
 [![Go](https://img.shields.io/badge/Go-1.26.8%2B-00ADD8?logo=go)](https://go.dev/)
 [![License](https://img.shields.io/github/license/boaz205-lab/lanwarden)](LICENSE)
 [![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey)](#requirements)
+
+---
 
 ## About Lanwarden
 
