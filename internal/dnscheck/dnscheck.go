@@ -142,8 +142,7 @@ func answered(err error) bool {
     return errors.As(err, &de) && de.IsNotFound
 }
 
-// ResolverFor returns a resolver that sends every query to addr (host:port),
-// ignoring the system's DNS configuration.
+// ResolverFor returns a resolver that sends every query to addr (host:port), ignoring the system's DNS configuration.
 func ResolverFor(addr string, timeout time.Duration) *net.Resolver {
     return &net.Resolver{
         PreferGo: true,
