@@ -4,6 +4,8 @@ lanwarden monitors ARP address-to-MAC bindings and reports suspicious changes on
 the local network. It can read the operating system's ARP table or capture ARP
 packets from a network interface.
 
+---
+
 ## Requirements
 
 - Go 1.26.8 or later to build from source
@@ -11,6 +13,8 @@ packets from a network interface.
 - Live packet capture (`-source pcap`) requires libpcap development files on
   Linux/macOS, or Npcap and its SDK on Windows. Capturing packets may require
   elevated privileges.
+
+---
 
 ## Setup
 
@@ -33,6 +37,8 @@ Run the test suite with:
 ```sh
 go test ./...
 ```
+
+---
 
 ### Optional: live packet capture
 
@@ -64,6 +70,8 @@ capture support:
 
 The script uses `sudo`; on Linux, its pcap installation also grants the binary
 the capabilities needed for capture without running it as root.
+
+---
 
 ## Examples
 
@@ -132,6 +140,66 @@ In PowerShell, use:
 .\lw.exe -webhook https://example.com/lanwarden-alerts -ntfy https://ntfy.sh/your-long-random-topic -min-severity warn
 ```
 
+### Configure ntfy notifications
+
+1. Choose a unique, hard-to-guess topic name and subscribe to it in the ntfy
+   mobile app. The topic URL is the notification destination:
+
+   ```text
+   https://ntfy.sh/your-long-random-topic
+   ```
+
+2. Configure lanwarden with either the `-ntfy` option or the `LW_NTFY`
+   environment variable. For a one-off run:
+
+   ```sh
+   LW_NTFY=https://ntfy.sh/your-long-random-topic ./lw
+   ```
+
+   On PowerShell:
+
+   ```powershell
+   $env:LW_NTFY = "https://ntfy.sh/your-long-random-topic"
+   .\lw.exe
+   ```
+
+3. For a systemd service that uses `EnvironmentFile=/etc/lanwarden/env`, add
+   the topic URL to that file and restart the service:
+
+   ```sh
+   sudo install -d -m 0750 /etc/lanwarden
+   sudoedit /etc/lanwarden/env
+   ```
+
+   Add this line, keeping any existing environment variables:
+
+   ```ini
+   LW_NTFY=https://ntfy.sh/your-long-random-topic
+   ```
+
+   Protect the file and restart lanwarden:
+
+   ```sh
+   sudo chmod 600 /etc/lanwarden/env
+   sudo systemctl restart lw.service
+   ```
+
+4. To check that the topic reaches your phone, send a separate test message:
+
+   ```sh
+   curl -d "ntfy delivery test" https://ntfy.sh/your-long-random-topic
+   ```
+
+Lanwarden sends generated alerts at `warn` severity and above by default.
+Set `-min-severity info` to include informational alerts. Critical alerts use
+ntfy's urgent priority. Restarting lanwarden does not send a test alert; a
+notification is sent when an enabled detector generates an alert.
+
+On public ntfy servers, anyone who knows the topic URL may be able to publish
+to or subscribe to that topic. Treat the URL like a secret and use a unique,
+unguessable topic name. Lanwarden does not currently configure ntfy
+authentication.
+
 Alerts are always written to the application log; the file and remote
 notification destinations are optional.
 
@@ -140,6 +208,8 @@ Use `-h` to show all options and defaults:
 ```sh
 ./lw -h
 ```
+
+---
 
 ## Options
 
